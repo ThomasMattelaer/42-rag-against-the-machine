@@ -1,0 +1,3 @@
+[flake8]
+# flake8 does not read pyproject.toml, and its defaults do not skip .venv/
+exclude = .git,__pycache__,.venv,venv,.mypy_cache,.pytest_cache,build,dist,data

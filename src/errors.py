@@ -1,0 +1,3 @@
+class RagError(Exception):
+    """Base error for expected, user-facing failures of the RAG CLI."""
+    ...
