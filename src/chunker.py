@@ -10,7 +10,6 @@ class Chunker():
 
     def chunk_markdown(self, file_path: str) -> list[Chunk]:
         """Chunk markdown type of file"""
-        # lire le fichier
         with open(file_path) as f:
             text = f.read()
             print(text)
@@ -25,23 +24,47 @@ class Chunker():
                 h for h in all_titles
                 if not any(a <= h < b for a, b in code_blocks)
             ]
-            start = 0
-            end = 0
-            chunks = []
-            for x in range(len(titles) + 1):
-                b = titles[x]
-                if x == 0:
-                    continue
-                if b - start > self.max_chunk_size:
-                    print(x)
-                    chunks.append((start, end))
-                    start = end
-                end = b
-            chunks.append((start, end))
-            print(chunks)
+        chunks = self._split(text, titles, file_path)
         return chunks
 
-        # trouver les titres
-        # Construire les bornes
-        #
+    def chunk_python(self, file_path: str) -> list[Chunk]:
+        pass
 
+    def _split(self,
+               text: str,
+               cuts: list[int],
+               file_path: str) -> list[Chunk]:
+        start = 0
+        end = 0
+        chunks = []
+        bornes = cuts + [len(text)]
+        for b in bornes:
+            if b - start > self.max_chunk_size:
+                if end > start:
+                    chunk = Chunk(
+                        file_path=file_path,
+                        first_character_index=start,
+                        last_character_index=end,
+                        content=text[start:end]
+                        )
+                    chunks.append(chunk)
+                    start = end
+            while b - start > self.max_chunk_size:
+                new_start = start + self.max_chunk_size
+                chunk = Chunk(
+                    file_path=file_path,
+                    first_character_index=start,
+                    last_character_index=new_start,
+                    content=text[start:end]
+                    )
+                chunks.append(chunk)
+                start = start + self.max_chunk_size
+            end = b
+        chunk = Chunk(
+            file_path=file_path,
+            first_character_index=start,
+            last_character_index=end,
+            content=text[start:end]
+            )
+        chunks.append(chunk)
+        return chunks
